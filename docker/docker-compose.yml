@@ -5,18 +5,26 @@ services:
     build:
       context: ..
       dockerfile: docker/backend.Dockerfile
-    ports:
-      - "8000:8000"
+    working_dir: /app/backend
+    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
       - ../backend:/app/backend
-    command: uvicorn backend.app.main:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000"
 
   frontend:
     build:
       context: ..
       dockerfile: docker/frontend.Dockerfile
+    working_dir: /app/frontend
+    command: npm run dev -- --host 0.0.0.0
     ports:
       - "5173:5173"
     volumes:
       - ../frontend:/app/frontend
-    command: npm run dev -- --host
+      - frontend_node_modules:/app/frontend/node_modules
+    depends_on:
+      - backend
+
+volumes:
+  frontend_node_modules:

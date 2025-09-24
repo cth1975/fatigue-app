@@ -1,7 +1,15 @@
-"""FastAPI application entrypoint for the fatigue backend."""
+"""FastAPI application entry point for the fatigue backend."""
 from fastapi import FastAPI
 
-app = FastAPI(title="Fatigue API")
+from .api import router as api_router
+
+app = FastAPI(
+    title="Fatigue API",
+    version="0.1.0",
+    description="Strain-life fatigue calculations with Universal Slopes defaults.",
+)
+
+app.include_router(api_router)
 
 
 @app.get("/health")
