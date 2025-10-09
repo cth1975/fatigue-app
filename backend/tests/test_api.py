@@ -1,4 +1,7 @@
 """Tests for the FastAPI fatigue endpoints."""
+import pytest
+
+httpx = pytest.importorskip("httpx")
 from fastapi.testclient import TestClient
 
 from backend.app.main import app
@@ -12,7 +15,7 @@ def test_health_endpoint_reports_ok() -> None:
     assert response.json() == {"status": "ok"}
 
 
-def test_fatigue_endpoint_returns_stub_payload() -> None:
+def test_fatigue_endpoint_returns_cycles() -> None:
     payload = {
         "ultimate_tensile_strength": 900e6,
         "reduction_of_area": 0.45,
@@ -30,5 +33,6 @@ def test_fatigue_endpoint_returns_stub_payload() -> None:
     assert body["epsilon_f_prime"] > 0
     assert body["b"] == -0.09
     assert body["c"] == -0.56
-    assert body["cycles_to_failure"] is None
-    assert "placeholder" in body["note"].lower()
+    assert body["cycles_to_failure"] is not None
+    assert body["cycles_to_failure"] > 0
+    assert body["note"].lower().startswith("solved")
